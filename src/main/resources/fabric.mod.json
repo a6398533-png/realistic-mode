@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "realism",
+  "version": "${version}",
+  "name": "Realism",
+  "description": "Выносливость, вес брони и инвентаря, травмы от падений и тяжёлых ранений.",
+  "authors": ["You"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.example.realism.RealismMod"]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
