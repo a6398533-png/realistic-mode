@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "realism",
+  "version": "${version}",
+  "name": "Realism",
+  "description": "Выносливость, голод (7 суток), усталость, моргание, одежда с карманами.",
+  "authors": ["You"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.example.realism.RealismMod"],
+    "client": ["com.example.realism.RealismClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "key.realism.blink": "Моргнуть",
+  "key.category.realism.main": "Реализм",
+  "hud.realism.dryness": "Сухость глаз: %s%%",
+  "item.realism.jacket": "Кожаная куртка (4 кармана)",
+  "item.realism.tactical_vest": "Разгрузочный жилет (8 карманов)",
+  "item.realism.jeans": "Джинсы (2 кармана)",
+  "item.realism.cargo_pants": "Брюки карго (6 карманов)"
+}
