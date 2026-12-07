@@ -1,4 +1,5 @@
 {
   "key.realism.blink": "Моргнуть",
-  "key.category.realism.main": "Реализм"
+  "key.category.realism.main": "Реализм",
+  "hud.realism.dryness": "Сухость глаз: %s%%"
 }

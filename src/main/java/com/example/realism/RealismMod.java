@@ -47,7 +47,7 @@ public class RealismMod implements ModInitializer {
     private static final int BLINK_LIMIT = 600;          // 30 секунд без моргания
     private static final int BLINK_WARN = 500;           // предупреждение за 5 секунд
     private static final int BLINDNESS_TICKS = 200;      // 10 секунд слепоты
-    private static final int BLINK_FLASH_TICKS = 6;      // короткое «закрытие глаз»
+    private static final int BLINK_MIN_INTERVAL = 10;    // защита от спама клавишей
 
     private static final Identifier ARMOR_ID = Identifier.of(MOD_ID, "armor_weight");
     private static final Identifier LOAD_ID = Identifier.of(MOD_ID, "inventory_weight");
@@ -59,12 +59,17 @@ public class RealismMod implements ModInitializer {
     @Override
     public void onInitialize() {
         PayloadTypeRegistry.playC2S().register(BlinkPayload.ID, BlinkPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(DrynessPayload.ID, DrynessPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(BlinkPayload.ID, (payload, context) -> {
             ServerPlayerEntity player = context.player();
-            LAST_BLINK.put(player.getUuid(), context.server().getTicks());
-            // Короткое затемнение, чтобы моргание было видно
-            player.addStatusEffect(new StatusEffectInstance(
-                    StatusEffects.BLINDNESS, BLINK_FLASH_TICKS, 0, false, false, false));
+            int now = context.server().getTicks();
+            Integer last = LAST_BLINK.get(player.getUuid());
+            // не чаще раза в полсекунды
+            if (last != null && now - last < BLINK_MIN_INTERVAL && now >= last) {
+                return;
+            }
+            LAST_BLINK.put(player.getUuid(), now);
+            ServerPlayNetworking.send(player, new DrynessPayload(0));
         });
 
         ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -138,8 +143,12 @@ public class RealismMod implements ModInitializer {
             player.sendMessage(Text.literal("§cГлаза пересохли! Вы ничего не видите."), true);
             // новый отсчёт начнётся после окончания слепоты
             LAST_BLINK.put(id, ticks + BLINDNESS_TICKS);
+            ServerPlayNetworking.send(player, new DrynessPayload(-BLINDNESS_TICKS));
         } else if (since >= BLINK_WARN && ticks % 20 == 0) {
             player.sendMessage(Text.literal("§eГлаза сохнут — моргните (H)"), true);
+        }
+        if (ticks % 20 == 0) {
+            ServerPlayNetworking.send(player, new DrynessPayload(since));
         }
 
         // --- вес брони и инвентаря (пересчёт раз в секунду) ---

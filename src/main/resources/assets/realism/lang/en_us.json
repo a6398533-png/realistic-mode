@@ -1,4 +1,5 @@
 {
   "key.realism.blink": "Blink",
-  "key.category.realism.main": "Realism"
+  "key.category.realism.main": "Realism",
+  "hud.realism.dryness": "Eye dryness: %s%%"
 }
