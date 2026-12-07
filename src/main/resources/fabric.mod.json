@@ -8,7 +8,8 @@
   "license": "MIT",
   "environment": "*",
   "entrypoints": {
-    "main": ["com.example.realism.RealismMod"]
+    "main": ["com.example.realism.RealismMod"],
+    "client": ["com.example.realism.RealismClient"]
   },
   "depends": {
     "fabricloader": ">=0.18.0",

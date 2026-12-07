@@ -3,7 +3,9 @@ package com.example.realism;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -27,6 +29,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * 3) Вес инвентаря: много занятых слотов — игрок медленнее.
  * 4) Травмы: сильное падение даёт «перелом» (медлительность), при <3 сердцах — хромота и нет бега.
  * 5) Бег быстрее расходует голод.
+ * 6) Моргание: клавиша H. Не моргать 30 секунд = слепота на 10 секунд.
  */
 public class RealismMod implements ModInitializer {
     public static final String MOD_ID = "realism";
@@ -41,18 +44,33 @@ public class RealismMod implements ModInitializer {
     private static final float BROKEN_LEG_DAMAGE = 6.0f; // от 3 сердец урона от падения
     private static final float SPRINT_EXHAUSTION = 0.004f;
     private static final float LOW_HEALTH = 6.0f;        // 3 сердца
+    private static final int BLINK_LIMIT = 600;          // 30 секунд без моргания
+    private static final int BLINK_WARN = 500;           // предупреждение за 5 секунд
+    private static final int BLINDNESS_TICKS = 200;      // 10 секунд слепоты
+    private static final int BLINK_FLASH_TICKS = 6;      // короткое «закрытие глаз»
 
     private static final Identifier ARMOR_ID = Identifier.of(MOD_ID, "armor_weight");
     private static final Identifier LOAD_ID = Identifier.of(MOD_ID, "inventory_weight");
 
     private static final Map<UUID, Integer> STAMINA = new ConcurrentHashMap<>();
     private static final Map<UUID, Boolean> EXHAUSTED = new ConcurrentHashMap<>();
+    private static final Map<UUID, Integer> LAST_BLINK = new ConcurrentHashMap<>();
 
     @Override
     public void onInitialize() {
+        PayloadTypeRegistry.playC2S().register(BlinkPayload.ID, BlinkPayload.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(BlinkPayload.ID, (payload, context) -> {
+            ServerPlayerEntity player = context.player();
+            LAST_BLINK.put(player.getUuid(), context.server().getTicks());
+            // Короткое затемнение, чтобы моргание было видно
+            player.addStatusEffect(new StatusEffectInstance(
+                    StatusEffects.BLINDNESS, BLINK_FLASH_TICKS, 0, false, false, false));
+        });
+
         ServerTickEvents.END_SERVER_TICK.register(server -> {
+            int ticks = server.getTicks();
             for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
-                tickPlayer(player);
+                tickPlayer(player, ticks);
             }
         });
 
@@ -67,10 +85,11 @@ public class RealismMod implements ModInitializer {
             UUID id = handler.getPlayer().getUuid();
             STAMINA.remove(id);
             EXHAUSTED.remove(id);
+            LAST_BLINK.remove(id);
         });
     }
 
-    private static void tickPlayer(ServerPlayerEntity player) {
+    private static void tickPlayer(ServerPlayerEntity player, int ticks) {
         if (player.isCreative() || player.isSpectator()) {
             clearModifiers(player);
             return;
@@ -109,6 +128,19 @@ public class RealismMod implements ModInitializer {
 
         STAMINA.put(id, stamina);
         EXHAUSTED.put(id, exhausted);
+
+        // --- моргание ---
+        int lastBlink = LAST_BLINK.computeIfAbsent(id, k -> ticks);
+        int since = ticks - lastBlink;
+        if (since >= BLINK_LIMIT) {
+            player.addStatusEffect(new StatusEffectInstance(
+                    StatusEffects.BLINDNESS, BLINDNESS_TICKS, 0, false, false, true));
+            player.sendMessage(Text.literal("§cГлаза пересохли! Вы ничего не видите."), true);
+            // новый отсчёт начнётся после окончания слепоты
+            LAST_BLINK.put(id, ticks + BLINDNESS_TICKS);
+        } else if (since >= BLINK_WARN && ticks % 20 == 0) {
+            player.sendMessage(Text.literal("§eГлаза сохнут — моргните (H)"), true);
+        }
 
         // --- вес брони и инвентаря (пересчёт раз в секунду) ---
         if (player.age % 20 == 0) {
