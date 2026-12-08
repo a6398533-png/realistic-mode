@@ -1,5 +1,14 @@
 {
   "key.realism.blink": "Blink",
   "key.category.realism.main": "Realism",
-  "hud.realism.dryness": "Eye dryness: %s%%"
+  "hud.realism.dryness": "Eye dryness: %s%%",
+  "item.realism.jacket": "Leather Jacket",
+  "item.realism.tactical_vest": "Tactical Vest",
+  "item.realism.jeans": "Jeans",
+  "item.realism.cargo_pants": "Cargo Pants",
+  "hud.realism.food": "Satiety: %s%%",
+  "hud.realism.water": "Water: %s%%",
+  "hud.realism.altitude": "Altitude: %s",
+  "hud.realism.altitude_risk": "Altitude sickness risk: %s%%",
+  "hud.realism.sick": "Nausea: %s s"
 }

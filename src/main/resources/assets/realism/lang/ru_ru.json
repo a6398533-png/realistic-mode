@@ -1,5 +1,14 @@
 {
   "key.realism.blink": "Моргнуть",
   "key.category.realism.main": "Реализм",
-  "hud.realism.dryness": "Сухость глаз: %s%%"
+  "hud.realism.dryness": "Сухость глаз: %s%%",
+  "item.realism.jacket": "Кожаная куртка (4 кармана)",
+  "item.realism.tactical_vest": "Разгрузочный жилет (8 карманов)",
+  "item.realism.jeans": "Джинсы (2 кармана)",
+  "item.realism.cargo_pants": "Брюки карго (6 карманов)",
+  "hud.realism.food": "Сытость: %s%%",
+  "hud.realism.water": "Вода: %s%%",
+  "hud.realism.altitude": "Высота: %s",
+  "hud.realism.altitude_risk": "Горная болезнь: риск %s%%",
+  "hud.realism.sick": "Тошнота: %s с"
 }

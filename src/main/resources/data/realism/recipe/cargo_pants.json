@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "GGG",
+    "GCG",
+    "G G"
+  ],
+  "key": {
+    "G": "minecraft:green_wool",
+    "C": "minecraft:chest"
+  },
+  "result": {
+    "id": "realism:cargo_pants"
+  }
+}

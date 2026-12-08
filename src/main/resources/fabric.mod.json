@@ -3,7 +3,7 @@
   "id": "realism",
   "version": "${version}",
   "name": "Realism",
-  "description": "Выносливость, вес брони и инвентаря, травмы от падений и тяжёлых ранений.",
+  "description": "Реализм: голод, жажда, усталость, моргание, горная болезнь, одежда с карманами.",
   "authors": ["You"],
   "license": "MIT",
   "environment": "*",
